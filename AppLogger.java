@@ -10,6 +10,8 @@ import java.util.logging.SimpleFormatter;
  * Configures and provides loggers for the car dealership application.
  */
 public final class AppLogger {
+    private static final int LOG_FILE_LIMIT_BYTES = 1_000_000;
+    private static final int LOG_FILE_COUNT = 3;
     private static final Handler FILE_HANDLER = createFileHandler();
 
     /**
@@ -19,15 +21,17 @@ public final class AppLogger {
     }
 
     /**
-     * Creates and registers the append-mode file handler without changing the
-     * root logger's configured threshold.
+     * Creates and registers a rotating append-mode file handler without changing
+     * the root logger's configured threshold. Each log file is limited to 1 MB,
+     * with up to three files retained.
      *
      * @return configured handler for {@code cardealerApp.log}
      */
     private static Handler createFileHandler() {
         Logger rootLogger = Logger.getLogger("");
         try {
-            Handler handler = new FileHandler("cardealerApp.log", true);
+            Handler handler = new FileHandler(
+                    "cardealerApp.log", LOG_FILE_LIMIT_BYTES, LOG_FILE_COUNT, true);
             handler.setLevel(Level.INFO);
             handler.setEncoding("UTF-8");
             handler.setFormatter(new SimpleFormatter());
