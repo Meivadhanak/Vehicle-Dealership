@@ -91,11 +91,16 @@ public class Dealership {
             FuelType fuelType = FuelType.valueOf(fields[5].trim().toUpperCase(Locale.ROOT));
 
             if ("VEHICLE".equals(type) && fields.length == 6) {
+                validateVehicleFields(brand, basePrice, age, km);
                 return new Vehicle(brand, basePrice, age, km, fuelType);
             }
             if ("ELECTRIC".equals(type) && fields.length == 8) {
                 int batteryCapacity = Integer.parseInt(fields[6].trim());
                 String heatPumpValue = fields[7].trim().toLowerCase(Locale.ROOT);
+                validateVehicleFields(brand, basePrice, age, km);
+                if (batteryCapacity <= 0) {
+                    throw new IllegalArgumentException("batteryCapacity must be greater than zero.");
+                }
                 if (!"yes".equals(heatPumpValue) && !"no".equals(heatPumpValue)) {
                     throw new IllegalArgumentException("heatPump must be 'yes' or 'no'.");
                 }
@@ -106,6 +111,30 @@ public class Dealership {
         } catch (IndexOutOfBoundsException | NumberFormatException exception) {
             LOGGER.log(Level.SEVERE, "Invalid field while parsing a vehicle record.", exception);
             throw new IllegalArgumentException("missing or invalid field.", exception);
+        }
+    }
+
+    /**
+     * Validates shared vehicle fields before an inventory object is created.
+     *
+     * @param brand vehicle brand
+     * @param basePrice vehicle base price
+     * @param age vehicle age
+     * @param km vehicle mileage
+     * @throws IllegalArgumentException if a field is outside the supported range
+     */
+    private void validateVehicleFields(String brand, double basePrice, int age, double km) {
+        if (brand.isEmpty()) {
+            throw new IllegalArgumentException("brand must not be empty.");
+        }
+        if (!Double.isFinite(basePrice) || basePrice < 0) {
+            throw new IllegalArgumentException("basePrice must be a finite, non-negative value.");
+        }
+        if (age < 0) {
+            throw new IllegalArgumentException("age must be non-negative.");
+        }
+        if (!Double.isFinite(km) || km < 0) {
+            throw new IllegalArgumentException("km must be a finite, non-negative value.");
         }
     }
 
